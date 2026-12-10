@@ -96,13 +96,23 @@
         });
       })
       .then(function (result) {
+        var log = (result.payload && result.payload.log) || "";
         if (result.ok && result.payload.ok) {
-          setState("atualizado! recarregando...", "is-done");
-          setTimeout(function () { window.location.reload(); }, 700);
+          // Atualizou, mas faltou alguma parte (o Last.fm fora, por exemplo):
+          // o motivo aparece no topo da página inicial.
+          var warned = log.indexOf("AVISO:") !== -1;
+          if (warned) console.warn(log);
+          setState(warned ? "atualizado, com aviso — veja a página inicial" : "atualizado! recarregando...",
+                   warned ? "is-error" : "is-done");
+          setTimeout(function () { window.location.reload(); }, warned ? 3000 : 700);
           return;
         }
         console.error("Falha ao atualizar:", result.payload);
-        setState("falhou — veja o console", "is-error");
+        // A última linha com texto do log costuma ser o erro; o log inteiro vai pro console.
+        var lines = log.split("\n").filter(function (line) { return line.trim(); });
+        var reason = (result.payload && result.payload.error) || lines[lines.length - 1] || "";
+        setState("falhou" + (reason ? ": " + reason.slice(0, 140) : ""), "is-error");
+        button.title = log.slice(-1500) || button.title;
         button.disabled = false;
       })
       .catch(function (error) {
