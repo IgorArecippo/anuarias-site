@@ -1,7 +1,7 @@
 {
  "name": "Anuárias",
  "short_name": "Anuárias",
- "description": "Os discos do ano, cruzados com o histórico do Last.fm e do Spotify.",
+ "description": "Os discos do ano, cruzados com o histórico de escuta (Last.fm, ListenBrainz e Spotify).",
  "lang": "pt-BR",
  "start_url": "index.html",
  "scope": "./",
@@ -10,12 +10,12 @@
  "theme_color": "#17120E",
  "icons": [
   {
-   "src": "assets/icon-192.png?v=97c7a4096f",
+   "src": "assets/icon-192.png?v=b490b1dfad",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "assets/icon-512.png?v=97c7a4096f",
+   "src": "assets/icon-512.png?v=b490b1dfad",
    "sizes": "512x512",
    "type": "image/png"
   }

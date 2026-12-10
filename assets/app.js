@@ -98,7 +98,7 @@
       .then(function (result) {
         var log = (result.payload && result.payload.log) || "";
         if (result.ok && result.payload.ok) {
-          // Atualizou, mas faltou alguma parte (o Last.fm fora, por exemplo):
+          // Atualizou, mas faltou alguma parte (o ListenBrainz fora, por exemplo):
           // o motivo aparece no topo da página inicial.
           var warned = log.indexOf("AVISO:") !== -1;
           if (warned) console.warn(log);
@@ -572,4 +572,31 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
     else go();
   }
+})();
+
+// "Já reconectei", nos avisos de conexão vencendo da página inicial: grava a
+// data nova (serve.py) e recarrega a página sem o aviso.
+(function () {
+  "use strict";
+
+  document.querySelectorAll("[data-reconectei]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (button.disabled) return;
+      button.disabled = true;
+      button.textContent = "anotando...";
+      fetch("/api/reconectei?conexao=" + encodeURIComponent(button.dataset.reconectei), { method: "POST" })
+        .then(function (response) {
+          return response.json().then(function (payload) {
+            if (!response.ok || !payload.ok) throw new Error(payload.error || "falhou");
+          });
+        })
+        .then(function () { window.location.reload(); })
+        .catch(function (error) {
+          console.error(error);
+          button.textContent = /fetch|network|load/i.test(error.message)
+            ? "sem servidor — rode: python3 serve.py" : "falhou: " + error.message.slice(0, 100);
+          button.disabled = false;
+        });
+    });
+  });
 })();
